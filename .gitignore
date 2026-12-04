@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+.netlify/
+tsconfig.tsbuildinfo
+npm-debug.log*
+.env
+.env*.local
+.DS_Store
