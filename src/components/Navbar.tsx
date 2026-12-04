@@ -18,25 +18,47 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 60);
-
-      const sections = NAV_LINKS.map((l) => l.href.slice(1));
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i]);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 220) {
-            setActiveSection(`#${sections[i]}`);
-            break;
-          }
-        }
-      }
+      const next = window.scrollY > 60;
+      setScrolled((prev) => (prev === next ? prev : next));
     };
 
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSection(`#${entry.target.id}`);
+          }
+        }
+      },
+      { rootMargin: "-35% 0px -55% 0px", threshold: 0 }
+    );
+
+    for (const link of NAV_LINKS) {
+      const el = document.getElementById(link.href.slice(1));
+      if (el) observer.observe(el);
+    }
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      observer.disconnect();
+    };
   }, []);
+
+  const scrollToSection = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    e.preventDefault();
+    const id = href.slice(1);
+    if (id === "home") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <motion.header
@@ -48,10 +70,11 @@ export default function Navbar() {
         {/* Brand Emblem */}
         <a
           href="#home"
-          className={`pointer-events-auto flex items-center gap-2.5 px-3.5 py-2 rounded-full transition-all duration-300 backdrop-blur-md border shadow-sm ${
+          onClick={(e) => scrollToSection(e, "#home")}
+          className={`pointer-events-auto flex items-center gap-2.5 px-3.5 py-2 rounded-full transition-colors duration-300 md:backdrop-blur-md border shadow-sm ${
             scrolled
               ? "bg-milk-cream/95 border-tea-ink/15 text-tea-ink"
-              : "bg-tea-dark/85 border-milk-cream/20 text-milk-cream"
+              : "bg-tea-dark/90 border-milk-cream/20 text-milk-cream"
           }`}
         >
           <span className="flex items-center justify-center w-7 h-7 rounded-full bg-kulhad text-milk-cream font-display italic font-semibold text-sm">
@@ -65,7 +88,7 @@ export default function Navbar() {
         {/* Centered Frosted Pill Nav */}
         <nav
           aria-label="Primary navigation"
-          className={`pointer-events-auto hidden md:flex items-center gap-1 p-1.5 rounded-full backdrop-blur-md border transition-all duration-300 shadow-sm ${
+          className={`pointer-events-auto hidden md:flex items-center gap-1 p-1.5 rounded-full backdrop-blur-md border transition-colors duration-300 shadow-sm ${
             scrolled
               ? "bg-milk-cream/95 border-tea-ink/15"
               : "bg-tea-dark/80 border-milk-cream/20"
@@ -77,6 +100,7 @@ export default function Navbar() {
               <a
                 key={item.href}
                 href={item.href}
+                onClick={(e) => scrollToSection(e, item.href)}
                 className={`relative px-4 py-1.5 rounded-full text-xs font-medium tracking-wide transition-colors ${
                   isActive
                     ? "text-milk-cream"
@@ -98,13 +122,14 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* Direct WhatsApp / Find Us CTA (No Booking Form) */}
+        {/* Direct Drop By CTA */}
         <a
           href="#visit"
-          className={`pointer-events-auto inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-mono uppercase tracking-[0.16em] border transition-all duration-300 backdrop-blur-md ${
+          onClick={(e) => scrollToSection(e, "#visit")}
+          className={`pointer-events-auto inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-mono uppercase tracking-[0.16em] border transition-colors duration-300 md:backdrop-blur-md ${
             scrolled
               ? "bg-tea-dark text-milk-cream border-tea-dark hover:bg-kulhad hover:border-kulhad"
-              : "bg-milk-cream/90 text-tea-ink border-milk-cream hover:bg-kulhad hover:text-milk-cream hover:border-kulhad"
+              : "bg-milk-cream/95 text-tea-ink border-milk-cream hover:bg-kulhad hover:text-milk-cream hover:border-kulhad"
           }`}
         >
           <MessageCircle className="w-3.5 h-3.5" />

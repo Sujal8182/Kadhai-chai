@@ -73,10 +73,23 @@ export default function HeroSequence() {
 
   useEffect(() => {
     setMounted(true);
+
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+
+    window.scrollTo(0, 0);
   }, []);
 
   useEffect(() => {
-    const onScroll = () => setHasScrolled(window.scrollY > 45);
+    const onScroll = () => {
+      const next = window.scrollY > 45;
+      setHasScrolled((prev) => (prev === next ? prev : next));
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -101,7 +114,7 @@ export default function HeroSequence() {
       ref={sequenceRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative h-[230vh] w-full"
+      className="relative h-[175vh] sm:h-[215vh] w-full"
     >
       {/* Sticky Viewport Stage */}
       <div className="sticky top-0 h-screen w-full overflow-hidden chai-hero-sky">
@@ -150,6 +163,7 @@ export default function HeroSequence() {
               style={mounted ? { y: chaiY, opacity: titleOpacity } : undefined}
               initial={false}
               animate={{ opacity: 1, y: 0 }}
+              className="will-change-transform"
             >
               <span className="block font-display font-bold tracking-[-0.04em] leading-[0.86] text-[22vw] sm:text-[15.5vw] lg:text-[12.25rem] contour-text-back">
                 Chai.
@@ -174,7 +188,7 @@ export default function HeroSequence() {
             }
             initial={false}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="relative w-[220px] h-[260px] sm:w-[270px] sm:h-[315px] -translate-y-4"
+            className="relative w-[220px] h-[260px] sm:w-[270px] sm:h-[315px] -translate-y-4 will-change-transform"
           >
               {/* Warm steam wisps rising from the kulhad */}
               <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-32 h-24 pointer-events-none">
@@ -208,7 +222,7 @@ export default function HeroSequence() {
                 style={mounted ? { opacity: solidKulhadOpacity } : { opacity: 1 }}
                 viewBox="0 0 280 320"
                 fill="none"
-                className="w-full h-full drop-shadow-[0_28px_48px_rgba(31,20,15,0.34)]"
+                className="w-full h-full"
               >
                 <defs>
                   <linearGradient id="clayBody" x1="30" y1="65" x2="250" y2="275" gradientUnits="userSpaceOnUse">
@@ -325,6 +339,7 @@ export default function HeroSequence() {
                 style={mounted ? { y: kadakY, opacity: titleOpacity } : undefined}
                 initial={false}
                 animate={{ opacity: 1, y: 0 }}
+                className="will-change-transform"
               >
                 <span className="block font-display font-bold tracking-[-0.04em] leading-[0.86] text-[21vw] sm:text-[15vw] lg:text-[12rem] contour-text">
                   Kadak
@@ -343,13 +358,17 @@ export default function HeroSequence() {
                 hasScrolled ? "pointer-events-none" : "pointer-events-auto"
               }`}
             >
-              <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-milk-cream/95 text-center bg-tea-dark/45 backdrop-blur-sm px-4 py-1.5 rounded-full border border-milk-cream/15">
+              <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-milk-cream/95 text-center bg-tea-dark/70 px-4 py-1.5 rounded-full border border-milk-cream/15">
                 Assam CTC &nbsp;•&nbsp; Hand-Pounded Spices &nbsp;•&nbsp; Clay Kulhad
               </p>
 
               {/* Organic Concentric Ring Discover Button (Capsul'in signature) */}
               <a
                 href="#menu"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
+                }}
                 className="group relative flex items-center justify-center w-24 h-24 rounded-full text-milk-cream hover:text-turmeric transition-colors"
               >
                 <svg
@@ -403,9 +422,9 @@ export default function HeroSequence() {
             {/* Top-right sharp fresh tea leaf */}
             <motion.div
               style={mounted ? { y: leafMidY, opacity: leavesOpacity } : undefined}
-              className="pointer-events-none absolute top-[22%] right-[8%] sm:right-[14%] w-16 sm:w-20 rotate-12"
+              className="pointer-events-none absolute top-[22%] right-[8%] sm:right-[14%] w-16 sm:w-20 rotate-12 will-change-transform"
             >
-              <svg viewBox="0 0 100 60" fill="none" className="w-full drop-shadow-md">
+              <svg viewBox="0 0 100 60" fill="none" className="w-full">
                 <path
                   d="M6 34 C28 6 70 4 94 26 C72 52 32 54 6 34 Z"
                   fill="#5F6F52"
@@ -419,10 +438,10 @@ export default function HeroSequence() {
               </svg>
             </motion.div>
 
-            {/* Bottom-left large foreground BOKEH blurred tea leaf */}
+            {/* Bottom-left large foreground tea leaf */}
             <motion.div
               style={mounted ? { y: leafFastY, opacity: leavesOpacity } : undefined}
-              className="pointer-events-none absolute bottom-[12%] left-[6%] sm:left-[12%] w-28 sm:w-36 -rotate-[28deg] blur-[3px]"
+              className="pointer-events-none absolute bottom-[12%] left-[6%] sm:left-[12%] w-24 sm:w-36 -rotate-[28deg] opacity-75 will-change-transform"
             >
               <svg viewBox="0 0 100 60" fill="none" className="w-full">
                 <path
@@ -435,9 +454,9 @@ export default function HeroSequence() {
             {/* Mid-left small distant green cardamom pod */}
             <motion.div
               style={mounted ? { y: leafSlowY, opacity: leavesOpacity } : undefined}
-              className="pointer-events-none absolute top-[54%] left-[10%] sm:left-[18%] w-10 -rotate-12 blur-[0.5px]"
+              className="pointer-events-none absolute top-[54%] left-[10%] sm:left-[18%] w-10 -rotate-12 opacity-85 will-change-transform"
             >
-              <svg viewBox="0 0 60 40" fill="none" className="w-full drop-shadow">
+              <svg viewBox="0 0 60 40" fill="none" className="w-full">
                 <ellipse cx="30" cy="20" rx="20" ry="11" fill="#7C8E6D" />
                 <path d="M12 20 C24 14 36 14 48 20" stroke="#4D5B42" strokeWidth="1.5" />
               </svg>
@@ -446,9 +465,9 @@ export default function HeroSequence() {
             {/* Bottom-right star anise accent */}
             <motion.div
               style={mounted ? { y: leafMidY, opacity: leavesOpacity } : undefined}
-              className="pointer-events-none hidden sm:block absolute bottom-[22%] right-[12%] w-14 rotate-45 blur-[0.8px]"
+              className="pointer-events-none hidden sm:block absolute bottom-[22%] right-[12%] w-14 rotate-45 opacity-80 will-change-transform"
             >
-              <svg viewBox="0 0 80 80" fill="none" className="w-full drop-shadow">
+              <svg viewBox="0 0 80 80" fill="none" className="w-full">
                 <path
                   d="M40 6 L47 28 L70 22 L53 40 L70 58 L47 52 L40 74 L33 52 L10 58 L27 40 L10 22 L33 28 Z"
                   fill="#6E3B26"
@@ -458,12 +477,12 @@ export default function HeroSequence() {
             </motion.div>
           </div>
 
-          {/* Sweeping Warm Steam Mist Overlay during mid-scroll */}
+          {/* Sweeping Warm Steam Mist Overlay during mid-scroll (soft radial feather, no blur filter) */}
           <motion.div
             style={mounted ? { y: steamCloudsY, opacity: steamCloudsOpacity } : { opacity: 0 }}
-            className="pointer-events-none absolute inset-x-0 top-0 h-[120vh] z-[15]"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[120vh] z-[15] will-change-transform"
           >
-            <div className="w-full h-full bg-[radial-gradient(ellipse_at_30%_45%,rgba(250,244,234,0.85),transparent_55%),radial-gradient(ellipse_at_72%_60%,rgba(241,229,211,0.9),transparent_58%)] blur-2xl" />
+            <div className="w-full h-full bg-[radial-gradient(ellipse_at_30%_45%,rgba(250,244,234,0.8)_0%,transparent_62%),radial-gradient(ellipse_at_72%_60%,rgba(241,229,211,0.85)_0%,transparent_64%)]" />
           </motion.div>
 
           {/* Torn-Paper Edge + Story Intro Text Reveal (Final phase of the sticky opening) */}

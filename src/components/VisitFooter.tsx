@@ -9,8 +9,8 @@ export default function VisitFooter() {
       id="visit"
       className="relative z-20 bg-tea-dark text-milk-cream pt-20 sm:pt-24 pb-12 px-4 sm:px-8 overflow-hidden"
     >
-      {/* Subtle warm radial glow matching Option A */}
-      <div className="pointer-events-none absolute -top-24 right-0 w-[520px] h-[520px] rounded-full bg-kulhad/15 blur-3xl" />
+      {/* Subtle warm radial glow matching Option A (no expensive blur filter) */}
+      <div className="pointer-events-none absolute -top-24 right-0 w-[520px] h-[520px] rounded-full bg-[radial-gradient(circle,rgba(200,90,50,0.22)_0%,transparent_70%)]" />
 
       <div className="max-w-7xl mx-auto relative">
         {/* Top CTA Band (No booking form — direct walk-in & WhatsApp) */}
@@ -43,6 +43,10 @@ export default function VisitFooter() {
             </a>
             <a
               href="#menu"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
+              }}
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-milk-cream/25 hover:border-milk-cream text-milk-cream text-sm font-medium transition-colors"
             >
               Back to Menu
